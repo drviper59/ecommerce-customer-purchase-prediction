@@ -18,6 +18,10 @@ The data contains 10,000 rows, 17 customer/session predictors, `Customer_ID`, an
 
 The script splits the data before fitting preprocessing. Numeric features use median imputation, IQR-based capping, and standard scaling. Categorical features use most-frequent imputation and one-hot encoding. All transforms and Logistic Regression are kept in one scikit-learn pipeline. The saved model artifact includes the custom `IQRCapper` class in `model_components.py`; keep both Python files together when loading it.
 
+## Trained model
+
+Download the [trained Logistic Regression pipeline (`.joblib`)](outputs/purchase_prediction_logreg.joblib). The artifact includes preprocessing and probability scoring; keep `model_components.py` in the project directory when loading it.
+
 ## Run it
 
 Requires Python 3.10 or newer.
