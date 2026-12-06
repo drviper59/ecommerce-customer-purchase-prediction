@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Score an e-commerce browsing session with a Logistic Regression purchase prediction model.">
+  <title>Purchase Probability Demo</title>
+  <style>
+    :root { color-scheme: light; --ink:#18252b; --muted:#62727a; --line:#dce5e8; --blue:#165b68; --green:#1f846c; --bg:#f3f7f6; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { width:min(980px, calc(100% - 32px)); margin:36px auto; }
+    header { margin-bottom:24px; }
+    .eyebrow { color:var(--blue); font-size:.78rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { margin:.35rem 0; font-size:clamp(2rem,5vw,3rem); letter-spacing:-.04em; }
+    header p,.note { color:var(--muted); }
+    .card { background:white; border:1px solid var(--line); border-radius:18px; padding:24px; box-shadow:0 14px 42px #203b4510; }
+    h2 { margin:0 0 14px; font-size:1.1rem; }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    label { display:grid; gap:6px; color:#33464d; font-size:.87rem; font-weight:650; }
+    input,select { width:100%; border:1px solid #cbd8dc; border-radius:9px; background:#fff; color:var(--ink); font:inherit; padding:10px 11px; }
+    input:focus,select:focus { outline:3px solid #165b6824; border-color:var(--blue); }
+    .actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:20px; }
+    button { border:0; border-radius:10px; background:var(--blue); color:#fff; padding:11px 18px; font:inherit; font-weight:750; cursor:pointer; }
+    button:hover { background:#104a56; }
+    .threshold { min-width:240px; display:flex; align-items:center; gap:10px; color:var(--muted); font-size:.88rem; }
+    .threshold input { padding:0; }
+    .result { display:none; margin-top:20px; border-radius:14px; padding:18px 20px; background:#edf7f3; border:1px solid #cde7dc; }
+    .result.visible { display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px; }
+    .result.no { background:#fff5ed; border-color:#f0dcc9; }
+    .result strong { font-size:1.35rem; }
+    .prob { font-size:2rem; font-weight:800; color:var(--green); }
+    .result.no .prob { color:#b35d31; }
+    .error { color:#ad3d32; min-height:1.5rem; margin-top:8px; }
+    footer { margin:18px 2px 0; font-size:.9rem; color:var(--muted); }
+    a { color:var(--blue); }
+    @media (max-width:720px) { main{margin:22px auto}.card{padding:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    @media (max-width:460px) { .grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">ShopSmart · Logistic Regression</div>
+      <h1>Purchase probability</h1>
+      <p>Enter a browsing session to estimate its purchase probability. Scoring runs in this browser; the form values are not sent to a server.</p>
+    </header>
+    <section class="card" aria-labelledby="session-title">
+      <h2 id="session-title">Customer and session details</h2>
+      <form id="score-form">
+        <div id="fields" class="grid"></div>
+        <div class="actions">
+          <button type="submit">Score session</button>
+          <label class="threshold">Positive label threshold <input id="threshold" type="range" min="0.10" max="0.90" step="0.01" value="0.50"><span id="threshold-value">50%</span></label>
+        </div>
+      </form>
+      <div id="error" class="error" role="alert"></div>
+      <section id="result" class="result" aria-live="polite">
+        <div><strong id="label"></strong><div id="explanation" class="note"></div></div>
+        <div id="probability" class="prob"></div>
+      </section>
+    </section>
+    <footer>
+      This is a predictive baseline. It does not establish that a marketing action causes a purchase. <a href="https://github.com/drviper59/ecommerce-customer-purchase-prediction">View source and report</a> · <a href="https://github.com/drviper59/ecommerce-customer-purchase-prediction/blob/main/outputs/purchase_prediction_logreg.joblib">Download the Python model artifact</a>
+    </footer>
+  </main>
+  <script>
+    const sample = {
+      Age: 29, Gender: "Female", Device_Type: "Mobile", Traffic_Source: "Email",
+      Membership_Type: "Premium", Payment_Method: "UPI", Session_Duration_Min: 14.5,
+      Pages_Viewed: 9, Products_Viewed: 6, Cart_Items: 2, Cart_Value_INR: 2400,
+      Discount_Percent: 10, Previous_Orders: 4, Days_Since_Last_Visit: 2,
+      Email_Open_Rate: 0.7, Customer_Rating: 4.2, Returns_Last_Year: 0
+    };
+    const fields = document.querySelector("#fields");
+    const error = document.querySelector("#error");
+    const result = document.querySelector("#result");
+    const thresholdInput = document.querySelector("#threshold");
+    let model;
+
+    function addField(name, value, type="number", choices=[]) {
+      const label = document.createElement("label");
+      label.textContent = name.replaceAll("_", " ");
+      let input;
+      if (type === "select") {
+        input = document.createElement("select");
+        for (const choice of choices) {
+          const option = document.createElement("option");
+          option.value = choice; option.textContent = choice; input.append(option);
+        }
+      } else {
+        input = document.createElement("input");
+        input.type = "number"; input.step = "any"; input.placeholder = "Leave blank to use training median";
+      }
+      input.name = name;
+      input.value = value ?? "";
+      label.append(input);
+      fields.append(label);
+    }
+
+    async function initialize() {
+      try {
+        const response = await fetch("./model.json", {cache:"no-store"});
+        if (!response.ok) throw new Error(`Model parameters could not be loaded (${response.status}).`);
+        model = await response.json();
+        for (const feature of model.numeric) addField(feature.name, sample[feature.name]);
+        for (const feature of model.categorical) addField(feature.name, sample[feature.name] ?? feature.mode, "select", feature.categories);
+      } catch (err) { error.textContent = err.message; }
+    }
+
+    function predict(values) {
+      let z = model.intercept;
+      let i = 0;
+      for (const feature of model.numeric) {
+        const raw = values[feature.name];
+        let value = raw === "" || !Number.isFinite(Number(raw)) ? feature.median : Number(raw);
+        value = Math.max(feature.lower, Math.min(feature.upper, value));
+        z += model.coefficients[i++] * ((value - feature.mean) / feature.scale);
+      }
+      for (const feature of model.categorical) {
+        const value = values[feature.name] || feature.mode;
+        for (const encoded of feature.encoded_categories) z += model.coefficients[i++] * (value === encoded ? 1 : 0);
+      }
+      return 1 / (1 + Math.exp(-z));
+    }
+
+    document.querySelector("#score-form").addEventListener("submit", event => {
+      event.preventDefault(); error.textContent = "";
+      if (!model) { error.textContent = "The model is still loading. Refresh and try again."; return; }
+      const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+      const probability = predict(values);
+      const threshold = Number(thresholdInput.value);
+      const positive = probability >= threshold;
+      document.querySelector("#label").textContent = positive ? "Likely to purchase" : "Less likely to purchase";
+      document.querySelector("#explanation").textContent = `Using a ${Math.round(threshold*100)}% decision threshold.`;
+      document.querySelector("#probability").textContent = `${(probability*100).toFixed(1)}%`;
+      result.classList.toggle("no", !positive);
+      result.classList.add("visible");
+    });
+    thresholdInput.addEventListener("input", () => document.querySelector("#threshold-value").textContent = `${Math.round(Number(thresholdInput.value)*100)}%`);
+    initialize();
+  </script>
+</body>
+</html>

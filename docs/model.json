@@ -1,0 +1,206 @@
+{
+  "model": "Logistic Regression",
+  "threshold": 0.5,
+  "intercept": 0.9549320617544947,
+  "coefficients": [
+    -0.004410624766147529,
+    0.27325504173356874,
+    0.26126313677141866,
+    0.25600108042108966,
+    0.5769541953343414,
+    0.41055260217487366,
+    0.14701663840379758,
+    0.21644848662362332,
+    -0.21396704221194857,
+    0.08379369400911017,
+    0.0875947159973556,
+    -0.11500431493849979,
+    -0.03734980199240799,
+    -0.16385954636815842,
+    -0.2192962344728882,
+    -0.07032489463090476,
+    -0.3234893481508057,
+    -0.2508625532360889,
+    -0.3262525934604581,
+    -0.3432326900625063,
+    0.5409721493337651,
+    0.2442756503100426,
+    0.00882692380131985,
+    0.018111973883802694,
+    0.05745399389374197,
+    -0.02583770841425251
+  ],
+  "numeric": [
+    {
+      "name": "Age",
+      "median": 34.0,
+      "lower": 7.5,
+      "upper": 59.5,
+      "mean": 34.057,
+      "scale": 9.371005869169009
+    },
+    {
+      "name": "Session_Duration_Min",
+      "median": 10.83,
+      "lower": -7.659999999999998,
+      "upper": 30.979999999999997,
+      "mean": 12.375845,
+      "scale": 7.313090985416153
+    },
+    {
+      "name": "Pages_Viewed",
+      "median": 7.0,
+      "lower": -1.0,
+      "upper": 15.0,
+      "mean": 7.00475,
+      "scale": 2.454226443810758
+    },
+    {
+      "name": "Products_Viewed",
+      "median": 4.0,
+      "lower": 0.0,
+      "upper": 8.0,
+      "mean": 3.961875,
+      "scale": 1.9198102730152788
+    },
+    {
+      "name": "Cart_Items",
+      "median": 1.0,
+      "lower": -0.5,
+      "upper": 3.5,
+      "mean": 1.4626875,
+      "scale": 1.0919656713211043
+    },
+    {
+      "name": "Cart_Value_INR",
+      "median": 1430.0749999999998,
+      "lower": -1290.3912500000006,
+      "upper": 4382.13875,
+      "mean": 1656.2607292187497,
+      "scale": 1073.5264707502058
+    },
+    {
+      "name": "Discount_Percent",
+      "median": 10.91,
+      "lower": -7.72375,
+      "upper": 30.52625,
+      "mean": 12.02022703125,
+      "scale": 6.9759181134252595
+    },
+    {
+      "name": "Previous_Orders",
+      "median": 3.0,
+      "lower": -1.0,
+      "upper": 7.0,
+      "mean": 2.97525,
+      "scale": 1.6670745146813326
+    },
+    {
+      "name": "Days_Since_Last_Visit",
+      "median": 8.46,
+      "lower": -15.968749999999998,
+      "upper": 35.92125,
+      "mean": 11.478194531249999,
+      "scale": 10.088447656726437
+    },
+    {
+      "name": "Email_Open_Rate",
+      "median": 0.501,
+      "lower": -0.507625,
+      "upper": 1.509375,
+      "mean": 0.501282625,
+      "scale": 0.290919525381349
+    },
+    {
+      "name": "Customer_Rating",
+      "median": 3.8,
+      "lower": 1.7049999999999994,
+      "upper": 5.905,
+      "mean": 3.78225,
+      "scale": 0.7398822668168227
+    },
+    {
+      "name": "Returns_Last_Year",
+      "median": 0.0,
+      "lower": -1.5,
+      "upper": 2.5,
+      "mean": 0.5894375,
+      "scale": 0.7309460880213738
+    }
+  ],
+  "categorical": [
+    {
+      "name": "Gender",
+      "mode": "Female",
+      "categories": [
+        "Female",
+        "Male",
+        "Other"
+      ],
+      "encoded_categories": [
+        "Male",
+        "Other"
+      ]
+    },
+    {
+      "name": "Device_Type",
+      "mode": "Mobile",
+      "categories": [
+        "Desktop",
+        "Mobile",
+        "Tablet"
+      ],
+      "encoded_categories": [
+        "Mobile",
+        "Tablet"
+      ]
+    },
+    {
+      "name": "Traffic_Source",
+      "mode": "Organic",
+      "categories": [
+        "Email",
+        "Organic",
+        "Paid Ads",
+        "Referral",
+        "Social Media"
+      ],
+      "encoded_categories": [
+        "Organic",
+        "Paid Ads",
+        "Referral",
+        "Social Media"
+      ]
+    },
+    {
+      "name": "Membership_Type",
+      "mode": "Regular",
+      "categories": [
+        "New",
+        "Premium",
+        "Regular"
+      ],
+      "encoded_categories": [
+        "Premium",
+        "Regular"
+      ]
+    },
+    {
+      "name": "Payment_Method",
+      "mode": "UPI",
+      "categories": [
+        "Cash on Delivery",
+        "Credit Card",
+        "Debit Card",
+        "UPI",
+        "Wallet"
+      ],
+      "encoded_categories": [
+        "Credit Card",
+        "Debit Card",
+        "UPI",
+        "Wallet"
+      ]
+    }
+  ]
+}

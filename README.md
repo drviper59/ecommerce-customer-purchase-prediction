@@ -20,7 +20,13 @@ The script splits the data before fitting preprocessing. Numeric features use me
 
 ## Trained model
 
-Download the [trained Logistic Regression pipeline (`.joblib`)](outputs/purchase_prediction_logreg.joblib). The artifact includes preprocessing and probability scoring; keep `model_components.py` in the project directory when loading it.
+Open the [trained Logistic Regression pipeline (`.joblib`) on GitHub](https://github.com/drviper59/ecommerce-customer-purchase-prediction/blob/main/outputs/purchase_prediction_logreg.joblib). The file page has a **Download raw file** button. The artifact includes preprocessing and probability scoring; keep `model_components.py` in the project directory when loading it.
+
+## Browser demo
+
+Try the [live purchase probability demo](https://drviper59.github.io/ecommerce-customer-purchase-prediction/). It scores sessions in the browser using the fitted Logistic Regression parameters; form values stay in the browser. The page provides a decision-threshold control and links back to this source repository.
+
+After retraining the Python model, regenerate the browser parameters with `python export_web_model.py` and publish the updated `docs/model.json` with `docs/index.html`.
 
 ## Run it
 
@@ -67,4 +73,3 @@ The directory organization follows the conventions of [DrivenData's cookiecutter
 ## Caution
 
 This is a predictive baseline on one supplied dataset and a single random holdout. Coefficients and category-level purchase rates describe associations; they do not establish that a marketing action causes conversion. Choose campaign thresholds using outreach costs and validate on future sessions before operational use.
-
